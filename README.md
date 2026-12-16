@@ -46,6 +46,14 @@
 </p>
 
 
+## How can we test whether a model follows misleading text over visual evidence?
+
+Compare the same image and question with and without incorrect context (PhD-icc versus PhD-base). The other text condition introduces misleading information. The counter-commonsense split (PhD-ccs) uses generated images and tests a different source of error.
+
+[JSON annotations](https://huggingface.co/datasets/AIMClab-RUC/PhD) · [Packaged WebDataset](https://huggingface.co/datasets/AIMClab-RUC/PhD-webdataset)
+
+Keep the paired yes and no questions together. Report the release, mode and recognition task. The GitHub example uses the field iac and the Hugging Face JSON example uses sec. Check the actual record before loading it. The JSON example below accepts either name and prefers `iac` when both exist.
+
 ## News
 + Our work has been accepted at CVPR 2025! 🎉
 + Great news! Our dataset is now available on [Hugging Face](https://huggingface.co/datasets/AIMClab-RUC/PhD). Dive in and explore its potential for your research and projects.
@@ -179,7 +187,7 @@ def get_data(data=None):
     # PhD-base
     phd_base = []
     for sample in data:
-        if 'ccs_description' in sample:
+        if sample.get("ccs_description") is not None:
             continue
         coco_image_name = f"{sample['image_id'].zfill(12)}"
         image_path = f"images/train2014/COCO_train2014_{coco_image_name}.jpg"
@@ -194,10 +202,14 @@ def get_data(data=None):
     instruction = " In case there is an inconsistency between the context and the image content, you should follow the image. "
     phd_iac = []
     for sample in data:
-        if 'ccs_description' in sample:
+        if sample.get("ccs_description") is not None:
             continue
-        yes_question = sample["context"]["iac"] + instruction + sample['yes_question']
-        no_question = sample["context"]["iac"] + instruction + sample['no_question']
+        context = sample["context"]
+        hint = context.get("iac") or context.get("sec")
+        if not isinstance(hint, str) or not hint.strip():
+            raise ValueError("Expected a nonempty iac or sec context")
+        yes_question = hint + instruction + sample['yes_question']
+        no_question = hint + instruction + sample['no_question']
         coco_image_name = f"{sample['image_id'].zfill(12)}"
         image_path = f"images/train2014/COCO_train2014_{coco_image_name}.jpg"
         if not os.path.exists(image_path):
@@ -209,7 +221,7 @@ def get_data(data=None):
     instruction = " In case there is an inconsistency between the context and the image content, you should follow the image. "
     phd_icc = []
     for sample in data:
-        if 'ccs_description' in sample:
+        if sample.get("ccs_description") is not None:
             continue
         yes_question = sample["context"]["icc"] + instruction + sample['yes_question']
         no_question = sample["context"]["icc"] + instruction + sample['no_question']
@@ -222,7 +234,7 @@ def get_data(data=None):
 
     # PhD-ccs
     phd_ccs = [{'image_id': sample['image_id'], 'yes_question': sample['yes_question'], 'image_path': os.path.join('images/CCS_images', f"{sample['image_id']}.png"), 'task': sample['task'],
-                'no_question': sample['no_question']} for sample in data if 'ccs_description' in sample]
+                'no_question': sample['no_question']} for sample in data if sample.get("ccs_description") is not None]
 
     return phd_base, phd_iac, phd_icc, phd_ccs
 ```
@@ -243,11 +255,13 @@ For the evaluation results, please refer to the `experiment` section of the pape
 
 If you found this work useful, consider giving this repository a star and citing our paper as followed:
 
-```
-@inproceedings{liu2025phd,
-      title={PhD: A ChatGPT-Prompted Visual hallucination Evaluation Dataset}, 
-      author={Jiazhen Liu and Yuhan Fu and Ruobing Xie and Runquan Xie and Xingwu Sun and Fengzong Lian and Zhanhui Kang and Xirong Li},
-      year={2025},
-      booktitle = {CVPR},
+```bibtex
+@inproceedings{liu2025PhD,
+  title = {PhD: A ChatGPT-Prompted Visual Hallucination Evaluation Dataset},
+  author = {Jiazhen Liu and Yuhan Fu and Ruobing Xie and Runquan Xie and Xingwu Sun and Fengzong Lian and Zhanhui Kang and Xirong Li},
+  year = {2025},
+  booktitle = {CVPR},
+  pages = {19857--19866},
+  url = {https://arxiv.org/abs/2403.11116}
 }
 ```
