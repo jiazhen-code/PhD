@@ -54,6 +54,12 @@ Compare the same image and question with and without incorrect context (PhD-icc 
 
 Keep the paired yes and no questions together. Report the release, mode and recognition task. The GitHub example uses the field iac and the Hugging Face JSON example uses sec. Check the actual record before loading it. The JSON example below accepts either name and prefers `iac` when both exist.
 
+## Interactive example
+
+See how conflicting context changes the PhD Index across tasks. The notebook checks aggregate contrasts without running an evaluator.
+
+[Interactive demo](https://huggingface.co/spaces/realzL/visual-hallucination-explorer) · [Notebook](https://github.com/jiazhen-code/about.me/blob/main/notebooks/visual_context_conflict.ipynb) · [Open in Colab](https://colab.research.google.com/github/jiazhen-code/about.me/blob/main/notebooks/visual_context_conflict.ipynb) · [Research note](https://jiazhen-code.github.io/about.me/blog/counting-under-conflict/) · [Paper and BibTeX](https://jiazhen-code.github.io/about.me/papers/phd/)
+
 ## News
 + Our work has been accepted at CVPR 2025! 🎉
 + Great news! Our dataset is now available on [Hugging Face](https://huggingface.co/datasets/AIMClab-RUC/PhD). Dive in and explore its potential for your research and projects.
