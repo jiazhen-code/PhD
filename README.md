@@ -46,9 +46,11 @@
 </p>
 
 
-## How can we test whether a model follows misleading text over visual evidence?
+## How does incorrect text affect visual counting?
 
-Compare the same image and question with and without incorrect context (PhD-icc versus PhD-base). The other text condition introduces misleading information. The counter-commonsense split (PhD-ccs) uses generated images and tests a different source of error.
+Compare **PhD-base** and **PhD-icc** on the same image and question. PhD-base asks the question directly. PhD-icc adds text that contradicts the image. Keep the model, decoding settings and answer parser fixed.
+
+Report the PhD Index separately for each task and condition. It is the harmonic mean of recall on yes and no questions. For Molmo, the counting index fell from 0.727 to 0.350, while the object recognition index rose from 0.825 to 0.847 ([Table 6](https://arxiv.org/pdf/2403.11116#page=7)). To count individual answers that changed from correct to incorrect, compare paired predictions.
 
 [JSON annotations](https://huggingface.co/datasets/AIMClab-RUC/PhD) · [Packaged WebDataset](https://huggingface.co/datasets/AIMClab-RUC/PhD-webdataset)
 
