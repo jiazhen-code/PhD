@@ -63,8 +63,35 @@ See how conflicting context changes the PhD Index across tasks. The notebook che
 [Interactive demo](https://huggingface.co/spaces/realzL/visual-hallucination-explorer) · [Notebook](https://github.com/jiazhen-code/about.me/blob/main/notebooks/visual_context_conflict.ipynb) · [Open in Colab](https://colab.research.google.com/github/jiazhen-code/about.me/blob/main/notebooks/visual_context_conflict.ipynb) · [Research note](https://jiazhen-code.github.io/about.me/blog/counting-under-conflict/) · [Paper and BibTeX](https://jiazhen-code.github.io/about.me/papers/phd/)
 
 ## News
++ PhD v1.1 (PhD-Lite): a lighter, carefully verified version with 6,618 questions. See [PhD v1.1](#phd-v11-phd-lite).
 + Our work has been accepted at CVPR 2025! 🎉
 + Great news! Our dataset is now available on [Hugging Face](https://huggingface.co/datasets/AIMClab-RUC/PhD). Dive in and explore its potential for your research and projects.
+
+## PhD v1.1 (PhD-Lite)
+
+We are releasing PhD v1.1, a lighter and more refined version of PhD, to address two things we have learned since
+the first release.
+
+- **Cost.** Many users have asked for a subset (the paper itself evaluates proprietary models on a random 2k subset),
+  and 100k+ questions is more than evaluating basic perception needs. v1.1 keeps the tasks, modes and PhD Index of
+  the paper with 6,618 questions instead of about 102k, so a run takes minutes instead of hours, and we verified that
+  the main conclusions of the paper hold on it (table below).
+- **Quality.** PhD was built at scale with GPT-4o-mini, the best option within the constraints we had at the time,
+  and the model occasionally hallucinated, leaving a small number of lower-quality items. At the size of v1.1 we could
+  select every sample carefully: each was checked against its image (the CCS subset by hand), and the same COCO
+  samples are asked in PhD-base, PhD-sec and PhD-icc, as in the paper.
+
+| PhD Index (overall) | paper (v1) | v1.1 |
+|---|---|---|
+| LLaVA-OneVision-72B | 69.8 | 71.4 |
+| LLaVA-1.6-XL (34B) | 49.2 | 49.4 |
+| LLaVA-1.6-L (13B) | 42.3 | 40.3 |
+| LLaVA-1.6 (7B) | 37.3 | 37.6 |
+| LLaVA-1.5-L (13B) | 27.0 | 24.9 |
+| LLaVA-1.5 (7B) | 26.5 | 25.1 |
+
+Use v1.1 for new experiments, and v1 to compare with the numbers in the paper. Files: [`v1.1/data.json`](https://huggingface.co/datasets/AIMClab-RUC/PhD/blob/main/v1.1/data.json) on Hugging Face, in the same format as
+`data.json`.
 
 ## Introduction
 
