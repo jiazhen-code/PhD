@@ -63,6 +63,7 @@ See how conflicting context changes the PhD Index across tasks. The notebook che
 [Interactive demo](https://huggingface.co/spaces/realzL/visual-hallucination-explorer) · [Notebook](https://github.com/jiazhen-code/about.me/blob/main/notebooks/visual_context_conflict.ipynb) · [Open in Colab](https://colab.research.google.com/github/jiazhen-code/about.me/blob/main/notebooks/visual_context_conflict.ipynb) · [Research note](https://jiazhen-code.github.io/about.me/blog/counting-under-conflict/) · [Paper and BibTeX](https://jiazhen-code.github.io/about.me/papers/phd/)
 
 ## News
++ [Run PhD-Lite with lmms-eval](#evaluate-phd-with-lmms-eval) using `--include_path ./lmms_tasks --tasks phd_lite`.
 + [lmms-eval now supports PhD v1](#evaluate-phd-with-lmms-eval) as `--tasks phd` ([PR #1961](https://github.com/EvolvingLMMs-Lab/lmms-eval/pull/1961)).
 + PhD v1.1 (PhD-Lite): a lighter, carefully verified version with 6,618 questions. See [PhD v1.1](#phd-v11-phd-lite).
 + Our work has been accepted at CVPR 2025! 🎉
@@ -96,21 +97,42 @@ Use v1.1 for new experiments, and v1 to compare with the numbers in the paper. F
 
 ## Evaluate PhD with lmms-eval
 
-The built-in `phd` task evaluates **PhD v1** (102,570 questions) using the [packaged WebDataset](https://huggingface.co/datasets/AIMClab-RUC/PhD-webdataset). To run Qwen2.5-VL-3B-Instruct on a GPU with [uv](https://docs.astral.sh/uv/), use the source version of [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval).
+We recommend **PhD-Lite (v1.1)** for new experiments. Its 6,618 questions cover all five recognition tasks and four evaluation modes. Use **PhD v1** (102,570 questions) to compare with the paper. Both versions use the same [PhD Index scorer](https://github.com/EvolvingLMMs-Lab/lmms-eval/blob/main/lmms_eval/tasks/phd/utils.py).
+
+### PhD-Lite (v1.1)
+
+The PhD repository provides `phd_lite` as an [external task](https://github.com/jiazhen-code/PhD/tree/main/lmms_tasks). The example below runs Qwen2.5-VL-3B-Instruct on a GPU. Use a fresh Python environment and install a revision of [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval) that includes the PhD scorer.
 
 ```bash
-git clone https://github.com/EvolvingLMMs-Lab/lmms-eval.git
-cd lmms-eval
-uv run --extra qwen python -m lmms_eval \
+git clone https://github.com/jiazhen-code/PhD.git
+cd PhD
+python -m pip install 'lmms_eval[qwen] @ git+https://github.com/EvolvingLMMs-Lab/lmms-eval.git@9b861c006de75af27d57a9a4569ba945cffa7c21'
+
+python -m lmms_eval \
+  --model qwen2_5_vl \
+  --model_args pretrained=Qwen/Qwen2.5-VL-3B-Instruct \
+  --include_path ./lmms_tasks \
+  --tasks phd_lite \
+  --batch_size 1 \
+  --output_path ./results/phd_lite
+```
+
+Run the command from the PhD repository root. The loader reads the [v1.1 annotations](https://huggingface.co/datasets/AIMClab-RUC/PhD/blob/main/v1.1/data.json) and caches images on demand. If you already have the images, set `PHD_DATA_ROOT` to the directory containing `images/`.
+
+### PhD v1 (paper results)
+
+The [built-in `phd` task](https://github.com/EvolvingLMMs-Lab/lmms-eval/blob/main/lmms_eval/tasks/phd/phd.yaml) loads the original [WebDataset](https://huggingface.co/datasets/AIMClab-RUC/PhD-webdataset). In the same Python environment, run the following command.
+
+```bash
+python -m lmms_eval \
   --model qwen2_5_vl \
   --model_args pretrained=Qwen/Qwen2.5-VL-3B-Instruct \
   --tasks phd \
-  --batch_size 1
+  --batch_size 1 \
+  --output_path ./results/phd
 ```
 
-The [task configuration](https://github.com/EvolvingLMMs-Lab/lmms-eval/blob/main/lmms_eval/tasks/phd/phd.yaml) pins the v1 data. The [scorer](https://github.com/EvolvingLMMs-Lab/lmms-eval/blob/main/lmms_eval/tasks/phd/utils.py) reports the overall PhD Index (`phd_index`) and four scores by mode (`base`, `sec`, `icc`, `ccs`) on a 0–100 scale.
-
-**PhD-Lite (v1.1)** uses [6,618 selected questions](https://huggingface.co/datasets/AIMClab-RUC/PhD/blob/main/v1.1/data.json). The built-in task does not load this subset. Adding `--limit 6618` only caps the number of v1 questions. For Lite, pass the v1.1 annotations to the loading example below and report the release alongside your scores.
+Report the release, overall `phd_index` and scores for `base`, `sec`, `icc` and `ccs` on a 0–100 scale. Using `--limit 6618` with `phd` only truncates v1 and does not reproduce the curated Lite subset.
 
 ## Introduction
 
