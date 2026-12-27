@@ -63,6 +63,7 @@ See how conflicting context changes the PhD Index across tasks. The notebook che
 [Interactive demo](https://huggingface.co/spaces/realzL/visual-hallucination-explorer) · [Notebook](https://github.com/jiazhen-code/about.me/blob/main/notebooks/visual_context_conflict.ipynb) · [Open in Colab](https://colab.research.google.com/github/jiazhen-code/about.me/blob/main/notebooks/visual_context_conflict.ipynb) · [Research note](https://jiazhen-code.github.io/about.me/blog/counting-under-conflict/) · [Paper and BibTeX](https://jiazhen-code.github.io/about.me/papers/phd/)
 
 ## News
++ [lmms-eval now supports PhD v1](#evaluate-phd-with-lmms-eval) as `--tasks phd` ([PR #1961](https://github.com/EvolvingLMMs-Lab/lmms-eval/pull/1961)).
 + PhD v1.1 (PhD-Lite): a lighter, carefully verified version with 6,618 questions. See [PhD v1.1](#phd-v11-phd-lite).
 + Our work has been accepted at CVPR 2025! 🎉
 + Great news! Our dataset is now available on [Hugging Face](https://huggingface.co/datasets/AIMClab-RUC/PhD). Dive in and explore its potential for your research and projects.
@@ -92,6 +93,24 @@ the first release.
 
 Use v1.1 for new experiments, and v1 to compare with the numbers in the paper. Files: [`v1.1/data.json`](https://huggingface.co/datasets/AIMClab-RUC/PhD/blob/main/v1.1/data.json) on Hugging Face, in the same format as
 `data.json`.
+
+## Evaluate PhD with lmms-eval
+
+The built-in `phd` task evaluates **PhD v1** (102,570 questions) using the [packaged WebDataset](https://huggingface.co/datasets/AIMClab-RUC/PhD-webdataset). To run Qwen2.5-VL-3B-Instruct on a GPU with [uv](https://docs.astral.sh/uv/), use the source version of [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval).
+
+```bash
+git clone https://github.com/EvolvingLMMs-Lab/lmms-eval.git
+cd lmms-eval
+uv run --extra qwen python -m lmms_eval \
+  --model qwen2_5_vl \
+  --model_args pretrained=Qwen/Qwen2.5-VL-3B-Instruct \
+  --tasks phd \
+  --batch_size 1
+```
+
+The [task configuration](https://github.com/EvolvingLMMs-Lab/lmms-eval/blob/main/lmms_eval/tasks/phd/phd.yaml) pins the v1 data. The [scorer](https://github.com/EvolvingLMMs-Lab/lmms-eval/blob/main/lmms_eval/tasks/phd/utils.py) reports the overall PhD Index (`phd_index`) and four scores by mode (`base`, `sec`, `icc`, `ccs`) on a 0–100 scale.
+
+**PhD-Lite (v1.1)** uses [6,618 selected questions](https://huggingface.co/datasets/AIMClab-RUC/PhD/blob/main/v1.1/data.json). The built-in task does not load this subset. Adding `--limit 6618` only caps the number of v1 questions. For Lite, pass the v1.1 annotations to the loading example below and report the release alongside your scores.
 
 ## Introduction
 
